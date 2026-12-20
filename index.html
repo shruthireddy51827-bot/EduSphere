@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSphere | Student Management</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#f3f5fb;color:#26334b}
+header{background:#172554;color:white;padding:22px 30px;display:flex;justify-content:space-between;align-items:center}
+header h2{font-size:25px}
+header span{color:#93c5fd}
+header p{font-size:13px;color:#cbd5e1}
+nav{background:white;padding:13px 25px;display:flex;gap:9px;flex-wrap:wrap;box-shadow:0 2px 10px #ddd}
+nav button{border:0;padding:11px 15px;border-radius:7px;background:#eef2ff;color:#243b73;font-weight:bold;cursor:pointer}
+nav button:hover,nav button.active{background:#2563eb;color:white}
+main{max-width:1250px;margin:auto;padding:27px}
+section{display:none}
+section.active{display:block}
+h1{font-size:27px;color:#172554;margin-bottom:20px}
+h2{margin-bottom:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:17px;margin-bottom:22px}
+.card,.panel{background:white;border-radius:13px;padding:22px;box-shadow:0 3px 13px #e3e7f0;margin-bottom:20px}
+.card h3{font-size:14px;color:#64748b}
+.card p{font-size:29px;font-weight:bold;color:#2563eb;margin-top:10px}
+input,select{padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:6px 5px 6px 0;max-width:100%}
+button.action{padding:10px 15px;border:0;border-radius:7px;background:#2563eb;color:white;cursor:pointer;margin:5px}
+button.danger{background:#dc2626}
+button.success{background:#059669}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:650px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e2e8f0}
+th{background:#eff6ff;color:#1e3a8a}
+.table-wrap{overflow-x:auto}
+.notice{padding:12px;background:#fff7ed;color:#9a3412;border-radius:8px;margin:9px 0}
+.good{background:#ecfdf5;color:#047857}
+.profile{background:#eff6ff;padding:15px;border-radius:10px;margin:8px 0}
+.bar{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:#2563eb}
+.muted{color:#64748b;font-size:13px}
+@media(max-width:600px){main{padding:15px}header{padding:16px}header h2{font-size:20px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>
+<h2>🎓 Edu<span>Sphere</span></h2>
+<p>Smart Student Record Management System</p>
+</div>
+<div>ADMIN PANEL</div>
+</header>
+
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('register',this)">Register Student</button>
+<button onclick="show('directory',this)">Student Directory</button>
+<button onclick="show('academics',this)">Academic Records</button>
+<button onclick="show('attendance',this)">Attendance</button>
+<button onclick="show('analytics',this)">Analytics</button>
+<button onclick="show('leaderboard',this)">Leaderboard</button>
+<button onclick="show('goals',this)">Goal Tracker</button>
+<button onclick="show('reports',this)">Reports</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="active">
+<h1>Welcome to EduSphere 👋</h1>
+<div class="cards">
+<div class="card"><h3>Total Students</h3><p id="total">0</p></div>
+<div class="card"><h3>Average Marks</h3><p id="average">0%</p></div>
+<div class="card"><h3>Top Performer</h3><p id="topper" style="font-size:19px">--</p></div>
+<div class="card"><h3>Low Attendance</h3><p id="low">0</p></div>
+</div>
+<div class="panel">
+<h2>📌 System Overview</h2>
+<p>Manage student profiles, academic performance, attendance and individual reports from one platform.</p>
+<div id="alerts"></div>
+</div>
+<div class="panel">
+<h2>Quick Actions</h2>
+<button class="action" onclick="show('register')">+ Register Student</button>
+<button class="action" onclick="show('directory')">View Students</button>
+<button class="action" onclick="show('analytics')">View Analytics</button>
+</div>
+</section>
+
+<section id="register">
+<h1>Student Registration</h1>
+<div class="panel">
+<h2>Enter Student Details</h2>
+<input id="sid" placeholder="USN / Student ID">
+<input id="sname" placeholder="Full Name">
+<input id="dept" placeholder="Department">
+<input id="sem" type="number" min="1" max="8" placeholder="Semester">
+<input id="email" type="email" placeholder="Email Address">
+<input id="phone" placeholder="Phone Number">
+<button class="action" onclick="addStudent()">Register Student</button>
+<p class="muted">Each student receives a unique student ID.</p>
+</div>
+</section>
+
+<section id="directory">
+<h1>Student Directory</h1>
+<div class="panel">
+<input id="search" placeholder="Search by name, USN or department..." oninput="displayStudents()" style="width:100%">
+<div class="table-wrap">
+<table>
+<thead><tr><th>USN</th><th>Name</th><th>Department</th><th>Semester</th><th>Action</th></tr></thead>
+<tbody id="studentList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="academics">
+<h1>Academic Records</h1>
+<div class="panel">
+<h2>Update Student Marks</h2>
+<select id="markStudent"></select>
+<input id="subject" placeholder="Subject Name">
+<input id="marks" type="number" min="0" max="100" placeholder="Marks (0-100)">
+<button class="action" onclick="addMarks()">Save Marks</button>
+</div>
+<div class="panel">
+<h2>Subject-wise Academic Records</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>USN</th><th>Student</th><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+<tbody id="marksList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="attendance">
+<h1>Attendance Management</h1>
+<div class="panel">
+<h2>Update Attendance</h2>
+<select id="attStudent"></select>
+<input id="present" type="number" min="0" placeholder="Classes Attended">
+<input id="held" type="number" min="1" placeholder="Total Classes Held">
+<button class="action" onclick="addAttendance()">Save Attendance</button>
+</div>
+<div class="panel">
+<h2>Attendance Report</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>USN</th><th>Student</th><th>Attendance</th><th>Status</th></tr></thead>
+<tbody id="attendanceList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="analytics">
+<h1>Performance Analytics</h1>
+<div class="panel">
+<h2>Student Performance</h2>
+<div id="performance"></div>
+</div>
+<div class="panel">
+<h2>Academic Alerts</h2>
+<div id="academicAlerts"></div>
+</div>
+</section>
+
+<section id="leaderboard">
+<h1>🏆 Topper Leaderboard</h1>
+<div class="panel">
+<p class="muted">Students ranked by their average subject marks.</p>
+<div id="ranking"></div>
+</div>
+</section>
+
+<section id="goals">
+<h1>🎯 Academic Goal Tracker</h1>
+<div class="panel">
+<h2>Set Your CGPA Target</h2>
+<select id="goalStudent"></select>
+<input id="target" type="number" min="0" max="10" step="0.1" placeholder="Target CGPA (0-10)">
+<button class="action" onclick="setGoal()">Save Goal</button>
+</div>
+<div class="panel">
+<h2>Student Goals</h2>
+<div id="goalList"></div>
+</div>
+</section>
+
+<section id="reports">
+<h1>Individual Student Reports</h1>
+<div class="panel">
+<select id="reportStudent"></select>
+<button class="action" onclick="generateReport()">Generate Report</button>
+<button class="action success" onclick="window.print()">Print Report</button>
+<div id="report"></div>
+</div>
+</section>
+
+</main>
+
+<script>
+let students=[
+{usn:"AMC001",name:"Ananya Sharma",dept:"AIML",sem:3,email:"ananya@example.com",phone:"9876543210",marks:[{subject:"Java",marks:92},{subject:"DSA",marks:88}],attendance:{present:88,held:100},goal:9.0},
+{usn:"AMC002",name:"Rahul Kumar",dept:"CSE",sem:3,email:"rahul@example.com",phone:"9876543211",marks:[{subject:"Java",marks:76},{subject:"DSA",marks:82}],attendance:{present:65,held:100},goal:8.5},
+{usn:"AMC003",name:"Meera Rao",dept:"AIML",sem:3,email:"meera@example.com",phone:"9876543212",marks:[{subject:"Java",marks:96},{subject:"DSA",marks:94}],attendance:{present:95,held:100},goal:9.5}
+];
+
+function show(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+render();
+}
+
+function avg(s){
+return s.marks.length?s.marks.reduce((a,m)=>a+m.marks,0)/s.marks.length:0;
+}
+
+function grade(m){
+return m>=90?"A+":m>=80?"A":m>=70?"B":m>=60?"C":m>=50?"D":"Needs Improvement";
+}
+
+function addStudent(){
+let usn=document.getElementById("sid").value.trim().toUpperCase();
+let name=document.getElementById("sname").value.trim();
+let dept=document.getElementById("dept").value.trim();
+let sem=Number(document.getElementById("sem").value);
+let email=document.getElementById("email").value.trim();
+let phone=document.getElementById("phone").value.trim();
+
+if(!usn||!name||!dept||!sem||sem<1||sem>8||!email||!email.includes("@")||!phone){
+alert("Please enter valid student details!");
+return;
+}
+if(students.some(s=>s.usn===usn)){alert("This USN already exists!");return}
+
+students.push({usn,name,dept,sem,email,phone,marks:[],attendance:null,goal:null});
+["sid","sname","dept","sem","email","phone"].forEach(id=>document.getElementById(id).value="");
+alert("Student registered successfully!");
+show("directory");
+}
+
+function deleteStudent(usn){
+if(!confirm("Delete this student record?"))return;
+students=students.filter(s=>s.usn!==usn);
+render();
+}
+
+function displayStudents(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=students.filter(s=>(s.usn+" "+s.name+" "+s.dept).toLowerCase().includes(q));
+document.getElementById("studentList").innerHTML=list.map(s=>`
+<tr><td>${s.usn}</td><td>${s.name}</td><td>${s.dept}</td><td>${s.sem}</td>
+<td><button class="action danger" onclick="deleteStudent('${s.usn}')">Delete</button></td></tr>
+`).join("")||'<tr><td colspan="5">No students found.</td></tr>';
+}
+
+function addMarks(){
+let usn=document.getElementById("markStudent").value;
+let subject=document.getElementById("subject").value.trim();
+let marks=Number(document.getElementById("marks").value);
+let s=students.find(x=>x.usn===usn);
+if(!s||!subject||document.getElementById("marks").value===""||marks<0||marks>100){alert("Enter valid marks details!");return}
+let existing=s.marks.find(m=>m.subject.toLowerCase()===subject.toLowerCase());
+if(existing)existing.marks=marks;
+else s.marks.push({subject,marks});
+document.getElementById("subject").value="";
+document.getElementById("marks").value="";
+alert("Academic record saved!");
+render();
+}
+
+function addAttendance(){
+let s=students.find(x=>x.usn===document.getElementById("attStudent").value);
+let p=document.getElementById("present").value;
+let h=document.getElementById("held").value;
+if(!s||p===""||h===""||Number(h)<1||Number(p)<0||Number(p)>Number(h)||!Number.isInteger(Number(p))||!Number.isInteger(Number(h))){
+alert("Enter valid attendance values!");return;
+}
+s.attendance={present:Number(p),held:Number(h)};
+alert("Attendance updated!");
+render();
+}
+
+function attendance(s){
+return s.attendance?s.attendance.present/s.attendance.held*100:null;
+}
+
+function setGoal(){
+let s=students.find(x=>x.usn===document.getElementById("goalStudent").value);
+let target=document.getElementById("target").value;
+if(!s||target===""||Number(target)<0||Number(target)>10){alert("Enter a valid CGPA target!");return}
+s.goal=Number(target);
+document.getElementById("target").value="";
+alert("Academic goal saved!");
+render();
+}
+
+function generateReport(){
+let s=students.find(x=>x.usn===document.getElementById("reportStudent").value);
+if(!s){alert("Select a student!");return}
+let a=attendance(s);
+document.getElementById("report").innerHTML=`
+<div class="profile">
+<h2>🎓 ${s.name}</h2>
+<p>Student ID: ${s.usn}</p>
+<p>Department: ${s.dept} | Semester: ${s.sem}</p>
+<p>Email: ${s.email}</p><p>Phone: ${s.phone}</p>
+</div>
+<h2>Academic Performance</h2>
+${s.marks.map(m=>`<p>${m.subject}: <b>${m.marks}% – ${grade(m.marks)}</b></p>`).join("")||"<p>No marks entered.</p>"}
+<h2 style="margin-top:15px">Attendance</h2>
+<p>${a===null?"Not updated":a.toFixed(1)+"%"}</p>
+<h2 style="margin-top:15px">Average Marks: ${avg(s).toFixed(1)}%</h2>
+<p>Target CGPA: ${s.goal===null?"Not set":s.goal}</p>`;
+}
+
+function render(){
+let total=students.length;
+let scored=students.filter(s=>s.marks.length);
+let average=scored.length?scored.reduce((a,s)=>a+avg(s),0)/scored.length:0;
+let ranked=[...scored].sort((a,b)=>avg(b)-avg(a));
+document.getElementById("total").innerText=total;
+document.getElementById("average").innerText=average.toFixed(1)+"%";
+document.getElementById("topper").innerText=ranked.length?ranked[0].name:"--";
+document.getElementById("low").innerText=students.filter(s=>attendance(s)!==null&&attendance(s)<75).length;
+
+let alerts=students.filter(s=>attendance(s)!==null&&attendance(s)<75);
+document.getElementById("alerts").innerHTML=alerts.map(s=>`<div class="notice">⚠️ ${s.name} has low attendance (${attendance(s).toFixed(1)}%).</div>`).join("")||'<div class="notice good">All updated attendance records are above 75%.</div>';
+
+["markStudent","attStudent","goalStudent","reportStudent"].forEach(id=>{
+let el=document.getElementById(id),old=el.value;
+el.innerHTML=students.map(s=>`<option value="${s.usn}">${s.name} (${s.usn})</option>`).join("");
+if(students.some(s=>s.usn===old))el.value=old;
+});
+
+displayStudents();
+
+document.getElementById("marksList").innerHTML=students.flatMap(s=>s.marks.map(m=>`<tr><td>${s.usn}</td><td>${s.name}</td><td>${m.subject}</td><td>${m.marks}%</td><td>${grade(m.marks)}</td></tr>`)).join("")||'<tr><td colspan="5">No academic records yet.</td></tr>';
+
+document.getElementById("attendanceList").innerHTML=students.map(s=>{
+let a=attendance(s);
+return `<tr><td>${s.usn}</td><td>${s.name}</td><td>${a===null?"Not entered":a.toFixed(1)+"%"}</td><td>${a===null?"Pending":a<75?"⚠️ Low":"✓ Good"}</td></tr>`;
+}).join("");
+
+document.getElementById("performance").innerHTML=students.map(s=>`
+<p><b>${s.name}</b> — ${avg(s).toFixed(1)}%</p>
+<div class="bar"><div style="width:${avg(s)}%"></div></div>`).join("")||"No students.";
+
+document.getElementById("academicAlerts").innerHTML=students.filter(s=>s.marks.length&&avg(s)<50).map(s=>`<div class="notice">⚠️ ${s.name} needs academic support. Average: ${avg(s).toFixed(1)}%</div>`).join("")||'<div class="notice good">No low-performance alerts.</div>';
+
+document.getElementById("ranking").innerHTML=ranked.map((s,i)=>`
+<div class="profile"><b>${i===0?"🥇":i===1?"🥈":i===2?"🥉":"🏅"} Rank ${i+1}: ${s.name}</b><p>USN: ${s.usn} | Average: ${avg(s).toFixed(1)}%</p></div>`).join("")||"Enter marks to create the leaderboard.";
+
+document.getElementById("goalList").innerHTML=students.filter(s=>s.goal!==null).map(s=>`
+<div class="profile"><b>${s.name}</b><p>Target CGPA: ${s.goal.toFixed(1)}</p><small>Academic average: ${avg(s).toFixed(1)}%</small></div>`).join("")||"No goals set yet.";
+}
+
+render();
+</script>
+</body>
+</html>
